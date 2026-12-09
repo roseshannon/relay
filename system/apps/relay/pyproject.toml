@@ -1,0 +1,38 @@
+[project]
+name = "relay"
+version = "0.1.0"
+description = "Keyboard-first unified inbox for email, Slack and texts"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "flask>=3.0",
+    "flask-sock>=0.7",
+    "werkzeug>=3.0",
+    "pydantic>=2.0",
+]
+
+[project.scripts]
+relay = "relay.runner:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/relay"]
+
+[tool.uv]
+# Supply-chain cooldown, the workspace root's window: a registry release is adopted
+# once it has been public this long, so a compromised one can be yanked first.
+exclude-newer = "14 days"
+
+[dependency-groups]
+dev = [
+    "imbue-common[testing]",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["."]
+
+[tool.uv.sources]
+imbue-common = { git = "https://github.com/imbue-ai/mngr", rev = "1a3f05d2077631ad0b43e1be3cec50fc5dc37749", subdirectory = "libs/imbue_common" }

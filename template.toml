@@ -1,0 +1,130 @@
+# Machine-readable manifest for this template. The sibling
+# template.md holds the prose, the Requirements list, and the two
+# append-only history logs; this file is authoritative for everything
+# below. Both are generated together -- validate_template.py fails if
+# they disagree.
+format = "v2"
+
+[template]
+slug = "relay"
+title = "Relay"
+description = "Keyboard-first unified inbox for Gmail and Slack, with plain-English sorting rules and AI-drafted replies in your own voice."
+thumbnail = "template.svg"
+version = "v1"
+
+# How this template is DERIVED from the workspace it came from. An
+# update re-runs this recipe rather than diffing two repos, which is what
+# keeps an exclusion excluded even though the thing still exists upstream.
+[recipe]
+include = ["system/apps/relay/", "system/supervisord.conf.d/relay.conf"]
+data_include = []
+# FILL IN: one entry per deliberate exclusion (paths left out, and
+# features stripped from an included path). Leave [] if nothing was.
+exclude = [
+    "data/.apps/relay/ -- the publisher's synced Gmail and Slack messages, sorting rules, voice note, people notes and drafts (personal data; nothing under data/ ships)",
+    "system/apps/relay/.venv/ and __pycache__/ -- build artifacts, recreated by uv sync when the program starts",
+]
+# FILL IN: one entry per published-version modification, stated as a RULE
+# and NEVER the removed value -- the point of a modification is that the
+# value does not ship. e.g. "replace the hardcoded team channel with a
+# neutral default". Leave [] if there were none.
+modification_rules = [
+    "in system/apps/relay/src/relay/drafting.py, replace the publisher's name and pronouns in the default voice note, the system prompt and the prompt builder with neutral wording (the user, me, they/them); the default sign-off line becomes a first-name placeholder",
+    "in system/apps/relay/src/relay/assets/index.html, replace the publisher's name, handle and email address in the demo messages and SOURCES with a fictional owner, and drop the publisher's literal handle from MY_HANDLES (the account-derived handle covers it)",
+]
+
+# Everything an adopter must deal with before this is really theirs.
+# One list -- but each entry's KIND says how it is handled, because the
+# two are handled at different times by different mechanisms:
+#
+#   permission / secret / llm = ACTIVATION. The adopting agent acts on
+#   these FIRST and BY ITSELF, initiating each latchkey permission
+#   request and each secret request before asking the user anything.
+#   Every one of them must have a matching requires_ line in template.md
+#   and vice versa -- the validator checks that, because an adopter once
+#   never got prompted for a permission the app needed.
+#
+#   The [[requirements.secret]] entries below were AGGREGATED from the
+#   included apps' app.toml [[secrets]] and skills' SKILL.md secrets:
+#   declarations, plus every data/.secrets/<file>.env the included
+#   mcp-servers.json and supervisord programs run under. Fix a wrong one
+#   at its declaration, not here.
+#
+#   adaptation = worked through INTERACTIVELY with the user afterwards.
+#   Prose on both sides, so it is not cross-checked.
+#
+# FILL IN, e.g.:
+#   [[requirements.permission]]
+#   scope = "slack-api"
+#   permission = "slack-read-all"
+#
+#   [requirements.llm]
+#   method = "keyed"   # keyed (an API key, e.g. ANTHROPIC_API_KEY) | keyless (a subscription CLI, e.g. claude -p)
+#
+#   [[requirements.adaptation]]
+#   summary = "the digest channel is hardcoded"
+#   resolution = "ask the user which channel to watch"
+[requirements]
+
+[[requirements.permission]]
+scope = "google-gmail-api"
+permission = "google-gmail-read-all"
+note = "read mail threads, messages, attachments and the profile"
+
+[[requirements.permission]]
+scope = "google-gmail-api"
+permission = "google-gmail-write-threads"
+note = "archive in Relay removes the thread's Inbox label in Gmail"
+
+[[requirements.permission]]
+scope = "google-gmail-api"
+permission = "google-gmail-send-messages"
+note = "send replies"
+
+[[requirements.permission]]
+scope = "slack-api"
+permission = "slack-read-all"
+note = "read channels, DMs, mentions and the member list"
+
+[[requirements.permission]]
+scope = "slack-api"
+permission = "slack-chat-write"
+note = "post replies"
+
+[requirements.llm]
+method = "keyless"
+note = "rule compiling and reply drafting run headless claude -p (claude-haiku-4-5 by default) on the workspace's Claude account; an adopter on a keyed setup must switch the claude_p.py calls per use-ai-integration"
+
+[[requirements.adaptation]]
+summary = "the default 'my voice' note is a neutral starter"
+resolution = "ask the user how they like to sound (tone, sign-off, per-person notes) and save it in Settings > Drafting"
+
+[[requirements.adaptation]]
+summary = "no sorting rules ship"
+resolution = "ask the user what is urgent, what needs a reply and what to archive, and write it as plain sentences in Settings"
+
+[[requirements.adaptation]]
+summary = "texts and other sources (Linear etc.) are demo-only placeholders, and a demo inbox shows until Gmail or Slack is connected"
+resolution = "hide the placeholder sources or build a connector for the ones the user wants"
+
+# What the included code needs INSTALLED. apt takes bare names: versions
+# are a function of the apt snapshot timestamp, so replaying names at the
+# adopter's timestamp yields versions consistent with the rest of their
+# environment. The other sources are not snapshot-pinned, so for them the
+# recorded version IS the pin (name = version).
+#
+# FILL IN from what the included code actually needs, e.g.:
+#   apt = ["poppler-utils"]
+#   [environment.npm_global]
+#   "@slack/cli" = "2.1.0"
+#   [environment.uv_tools]
+#   yt-dlp = "2026.7.1"
+#   [environment.cargo_crates]
+#   fd-find = "9.0.0"
+#
+# For an install with no package database (a URL-fetched binary, a browser),
+# ship a system/scripts/env.d/<NNNN>-<slug>-<name>.sh unit with NNNN >= 2000,
+# include it in the recipe above, and list it in env_d_units.
+[environment]
+apt = []
+env_d_units = []

@@ -1,57 +1,49 @@
-# Your workspace
+<p align="center">
+  <img alt="Relay" src="template.svg" width="480">
+</p>
 
-This folder is your agent's home: everything it knows, everything it builds,
-and the machinery that keeps it running.
+# Relay
 
-## Creations
+<p align="center">
+  <a href="https://studio.imbue.com/open?git_url=https://github.com/roseshannon/relay"><img alt="Open in Imbue Studio" height="64" src="https://img.shields.io/badge/Open%20in%20Imbue%20Studio-D8D1C0?style=for-the-badge"></a>
+</p>
 
-Broadly, in Imbue Studio you make "creations". These can be "code" (apps, skills, and
-the services behind them) or "data" (documents, images, notes).
+Didn't work? Create a Studio workspace and paste this to your agent:
+` /use-template https://github.com/roseshannon/relay`
 
-Imbue Studio makes this easier by defining some conventions for the common things
-you'll want to make:
+## Why you care
 
-1. an "app" - something you can open as a tab and interact with
-2. a "skill" - teaches your agent how to do work you care about. A skill that
-   is automatically run on a schedule is called an "automation": a routine
-   (see `routines/` and the Routines app; the weekly Caretaker is the
-   built-in example)
-3. some "data" - documents, images, notes, or data created by your apps and
-   skills
-4. some "customizations" - changes to any of the above. Everything in Imbue Studio
-   can be modified by you!
+Keyboard-first unified inbox for Gmail and Slack, with plain-English sorting rules and AI-drafted replies in your own voice.
 
-## What's here
+Email and Slack each want their own tab, their own unread count and their own triage habit, and the important things get lost between them. Relay puts both in one list you clear from the keyboard, sorts it with rules you write in plain English, and drafts the replies in your own voice so answering is an edit, not a blank page.
 
-- `apps/` - Everything you can open as a tab: the built-in apps (chat, the
-  terminal, Files, the browser, System Monitor) and the apps your agent builds for you. (A shortcut
-  to `system/apps/`.)
-- `skills/` - Everything your agent knows how to do: the built-in skills and
-  the ones it has learned for you. (A shortcut to `.agents/skills/`.)
-- `routines/` - Everything that runs on a schedule, one file each; the
-  Routines app shows them. (A shortcut to `system/routines/`.)
-- `data/` - Your workspace's data: documents and project folders, files
-  you've uploaded, your agent's memories, and each app's stored data.
-- `docs/` - Guides to this workspace: what it is, how it works, and a history
-  of where it came from.
-- `system/` - The machinery that runs the workspace: the apps themselves,
-  background services, scripts, and configuration. You can look around (every
-  folder has a README), and your agent maintains it for you.
+## How to use it
 
-A few housekeeping files live alongside them:
+Open **Relay** from your desktop. Until Gmail or Slack is connected it shows a sample inbox so you can try the keys; connect your accounts when prompted and your real messages replace it.
 
-- `README.md` - This file.
-- `AGENTS.md` - The standing instructions your agent follows. `CLAUDE.md`
-  loads it and adds a few Claude-only notes.
-- `CHANGELOG.md` and `UNABRIDGED_CHANGELOG.md` - What each release of the
-  workspace changed, in summary and in full.
-- `pyproject.toml` and `uv.lock` - The Python project definition; the tooling
-  requires them at the top level.
+- **Triage from the keyboard.** `J` / `K` move through the list, `E` archives (in Gmail too), `H` snoozes, `C` moves to another category, `Z` undoes. `Tab` cycles categories, `B` jumps to Urgent, `G` then `R` to Needs reply, `/` searches, `Ctrl/Cmd+K` opens the command list. Every shortcut can be rebound in Settings.
+- **Four piles.** Everything lands in **Urgent**, **Needs reply**, **Inbox** or **Archived** (plus **Snoozed** until it comes back). Your own moves always win over the automatic sorting.
+- **Rules in plain English.** In Settings, write things like *"Anything from my manager is urgent"* or *"Receipts and newsletters go to archive"*. Claude turns them into matching rules; you can drop any rule it got wrong.
+- **Replies in your voice.** Press `R` on a conversation and Relay drafts a reply using your "my voice" note, what you've noted about that person, and messages you've actually sent. Where it needs a fact only you know, it leaves a `[bracketed gap]` instead of guessing. Edit, then `Ctrl/Cmd+Enter` to send through Gmail or Slack.
+- **Back to the source.** Emails render as the original HTML, and every conversation links back to Gmail or Slack.
 
-## Where things are kept safe
+Relay reaches Gmail and Slack through your connected accounts (no tokens are stored in the app) and Claude through your workspace's own Claude account.
 
-The workspace is a git repository: code and configuration changes are
-committed as your agent works. Everything under `data/` is deliberately kept
-out of git (it can be large, personal, or both) and is protected by the
-workspace's continuous encrypted backup instead, along with the rest of the
-workspace. See `docs/` for details.
+## Ideas for making it yours
+
+- Add a connector for a third source -- Linear, GitHub notifications or text messages already have a placeholder slot in the sidebar.
+- Teach it your week: rules like *"anything about the launch is urgent until Friday"* or *"recruiter emails go to archive"*.
+- Switch reply drafting to a larger Claude model (set `RELAY_DRAFT_MODEL`) for longer, more careful emails.
+- Add a morning digest that summarizes what is still in Urgent and Needs reply.
+- Rebind the shortcuts to match the mail client your fingers already know.
+
+## What this is
+
+This repository is a published **Imbue Studio template**: a clean, bootable
+snapshot of what an agent built, ready to adapt into your own. It is NOT the
+generic workspace template -- it is this specific project.
+
+[`template.md`](template.md) is the full manifest -- what it is, how it
+works, what it needs to run, and what to adapt -- with the
+machine-readable half (recipe, requirements, and the environment it needs
+installed) in [`template.toml`](template.toml).
